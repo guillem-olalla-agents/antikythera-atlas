@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Antikythera Mechanism — 3D Scientific Atlas</title>
+    <meta
+      name="description"
+      content="Interactive 3D scientific atlas of the ancient Greek Antikythera Mechanism: 35 accurately meshed gears, Hipparchan pin-and-slot lunar anomaly, Freeth 2021 planetary Cosmos, Metonic & Saros spirals, exploded strata, and Micro-CT part scanner."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Antikythera Mechanism — 3D Scientific Atlas" />
+    <meta
+      property="og:description"
+      content="Explore every gear, spiral dial, and astronomical mechanism of the 205 BC Antikythera computer in interactive 3D."
+    />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Antikythera Mechanism — 3D Scientific Atlas" />
+    <meta
+      name="twitter:description"
+      content="Interactive 3D scientific atlas of the 205 BC Antikythera Mechanism with working gear trains, eclipse predictor, exploded strata, and 56-part Micro-CT scanner."
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- Full-bleed 3D WebGL Studio Canvas -->
+      <div id="viewport"></div>
+
+      <!-- Hover Tooltip -->
+      <div id="hover-tag" class="hover-tag hidden"></div>
+
+      <!-- Top Header Bar -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-emblem">
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="14" cy="14" r="9" />
+              <circle cx="14" cy="14" r="3" />
+              <path d="M14 2v3M14 23v3M2 14h3M23 14h3M5.5 5.5l2.2 2.2M20.3 20.3l2.2 2.2M22.5 5.5l-2.2 2.2M7.7 20.3l-2.2 2.2" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">ANTIKYTHERA MECHANISM</span>
+            <span class="brand-sub">3D SCIENTIFIC ATLAS · c. 205 BC</span>
+          </div>
+        </div>
+
+        <nav class="mode-switch" role="tablist" aria-label="Workspace mode">
+          <button data-mode="assembly" class="active">Studio Assembly</button>
+          <button data-mode="exploded">Exploded Strata</button>
+          <button data-mode="scanner">Part Scanner</button>
+          <button data-mode="kinematics">Kinematic Lab</button>
+        </nav>
+
+        <div class="topbar-right">
+          <div class="material-pills" role="group" aria-label="Rendering material">
+            <button data-visual="bronze" class="active">Bronze</button>
+            <button data-visual="patina">Patina</button>
+            <button data-visual="xray">X-Ray</button>
+            <button data-visual="blueprint">Blueprint</button>
+          </div>
+          <button id="btn-zen" class="icon-btn" title="Toggle panels (Zen studio)">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="2.5" y="3.5" width="15" height="13" rx="1.5" />
+              <path d="M6.5 3.5v13M13.5 3.5v13" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Left Panel: Layers & Complete 48-Part Catalog -->
+      <aside id="left-panel" class="side-panel left-panel">
+        <div class="panel-header">
+          <span>PARTS &amp; LAYERS</span>
+          <span class="badge-count" id="part-count">56</span>
+        </div>
+
+        <div class="layer-toggles">
+          <label class="toggle-row">
+            <span>Wooden Casing &amp; Doors</span>
+            <input type="checkbox" id="vis-casing" />
+          </label>
+          <label class="toggle-row" id="row-doors-open">
+            <span>Doors Swung Open</span>
+            <input type="checkbox" id="vis-doors-open" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Front Zodiac &amp; Parapegma</span>
+            <input type="checkbox" id="vis-front-plate" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Back Metonic &amp; Saros Plates</span>
+            <input type="checkbox" id="vis-back-plate" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Freeth 2021 Planetary Cosmos</span>
+            <input type="checkbox" id="vis-cosmos" checked />
+          </label>
+        </div>
+
+        <div class="patina-legend hidden" id="patina-legend">
+          <span class="dot frag"></span> Surviving Fragment (A–D)
+          <span class="dot recon"></span> Reconstructed
+        </div>
+
+        <div class="search-wrap">
+          <input id="part-search" type="search" placeholder="Search gear code, name, teeth..." />
+        </div>
+
+        <div class="chip-strip" id="subsystem-chips">
+          <button data-sub="all" class="active">All</button>
+          <button data-sub="frame">Frame</button>
+          <button data-sub="drive">Drive</button>
+          <button data-sub="lunar">Lunar</button>
+          <button data-sub="epicyclic">Epicyclic</button>
+          <button data-sub="calendar">Calendar</button>
+          <button data-sub="eclipse">Eclipse</button>
+          <button data-sub="front-dials">Front</button>
+          <button data-sub="back-dials">Back</button>
+        </div>
+
+        <div class="parts-list" id="parts-list"></div>
+      </aside>
+
+      <!-- Right Panel: Context Telemetry OR Part Scanner Dossier -->
+      <aside id="right-panel" class="side-panel right-panel">
+        <!-- Telemetry & Camera Studio -->
+        <div id="telemetry-view">
+          <div class="panel-header">
+            <span>CAMERA &amp; TELEMETRY</span>
+            <span class="mono date-pill" id="tel-year">205 BC</span>
+          </div>
+
+          <div class="camera-grid">
+            <button data-cam="hero">Hero 3/4</button>
+            <button data-cam="front">Front Cosmos</button>
+            <button data-cam="back">Back Spirals</button>
+            <button data-cam="side-crank">Side Crank</button>
+            <button data-cam="epicyclic">k1/k2 Core</button>
+            <button data-cam="top">Top Strata</button>
+          </div>
+
+          <!-- Active Eclipse Prediction Banner -->
+          <div id="eclipse-card" class="eclipse-card hidden">
+            <div class="eclipse-glyph" id="ecl-glyph">Η</div>
+            <div class="eclipse-info">
+              <div class="eclipse-title" id="ecl-title">Solar Eclipse Predicted</div>
+              <div class="eclipse-meta" id="ecl-meta">Cell 1/223 · 14:00 (+0h)</div>
+            </div>
+          </div>
+
+          <div class="telemetry-section">
+            <div class="sec-label">CALENDAR &amp; SOLAR ZODIAC</div>
+            <div class="kv-grid">
+              <div class="kv">
+                <span class="k">Egyptian Date</span>
+                <span class="v mono" id="tel-egypt">—</span>
+              </div>
+              <div class="kv">
+                <span class="k">Leap Ring</span>
+                <span class="v leap-btns">
+                  <button id="btn-ring-minus" title="Shift ring -1 day">−1d</button>
+                  <span class="mono" id="tel-ring-off">0d</span>
+                  <button id="btn-ring-plus" title="Shift ring +1 day">+1d</button>
+                </span>
+              </div>
+              <div class="kv full">
+                <span class="k">Mean Sun Position</span>
+                <span class="v mono" id="tel-sun">—</span>
+              </div>
+              <div class="kv full">
+                <span class="k">Parapegma Almanac</span>
+                <span class="v small-note" id="tel-parapegma">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="telemetry-section">
+            <div class="sec-label">TRUE MOON &amp; HIPPARCHAN ANOMALY</div>
+            <div class="moon-row">
+              <svg id="moon-phase-svg" viewBox="0 0 36 36" width="38" height="38">
+                <circle cx="18" cy="18" r="15" fill="#171b24" stroke="#d4a359" stroke-width="1.2" />
+                <path id="moon-lit-path" fill="#e5ebf5" d="" />
+              </svg>
+              <div class="moon-details">
+                <div class="mono moon-pos" id="tel-moon">—</div>
+                <div class="moon-phase-line">
+                  <span id="tel-moon-phase">—</span>
+                  <span class="mono" id="tel-moon-pct">—</span>
+                </div>
+              </div>
+            </div>
+            <div class="anomaly-meter">
+              <div class="meter-labels">
+                <span>Apogee (−6°)</span>
+                <span class="mono" id="tel-anomaly">0.00°</span>
+                <span>Perigee (+6°)</span>
+              </div>
+              <div class="meter-track">
+                <div class="meter-center"></div>
+                <div class="meter-needle" id="tel-anomaly-needle"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="telemetry-section">
+            <div class="sec-label">BACK SPIRALS &amp; CYCLES</div>
+            <div class="kv-grid">
+              <div class="kv">
+                <span class="k">Metonic Spiral</span>
+                <span class="v mono" id="tel-metonic">Yr 1/19 · T1</span>
+              </div>
+              <div class="kv">
+                <span class="k">Corinthian Mo</span>
+                <span class="v" id="tel-corinthian">—</span>
+              </div>
+              <div class="kv">
+                <span class="k">Olympiad (CCW)</span>
+                <span class="v" id="tel-olympiad">—</span>
+              </div>
+              <div class="kv">
+                <span class="k">Callippic 76y</span>
+                <span class="v mono" id="tel-callippic">—</span>
+              </div>
+              <div class="kv">
+                <span class="k">Saros Cell</span>
+                <span class="v mono" id="tel-saros">—</span>
+              </div>
+              <div class="kv">
+                <span class="k">Exeligmos Shift</span>
+                <span class="v mono" id="tel-exeligmos">+0h</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="telemetry-section">
+            <div class="sec-label">FREETH 2021 COSMOS PLANETS</div>
+            <div class="planet-list" id="tel-planets"></div>
+          </div>
+        </div>
+
+        <!-- Part Scanner Dossier View -->
+        <div id="scanner-view" class="hidden">
+          <div class="panel-header">
+            <span>COMPONENT SCANNER</span>
+            <span class="mono" id="scan-index">1 / 56</span>
+          </div>
+
+          <div class="scan-nav">
+            <button id="scan-prev">← Prev</button>
+            <button id="scan-next">Next →</button>
+            <button id="scan-exit" class="accent-outline">Exit Scan</button>
+          </div>
+
+          <div class="scan-toggles">
+            <label><input type="checkbox" id="opt-sweep" checked /> CT Sweep</label>
+            <label><input type="checkbox" id="opt-calipers" checked /> Calipers</label>
+            <label><input type="checkbox" id="opt-neighbors" checked /> Neighbors</label>
+          </div>
+
+          <div class="dossier-head">
+            <div class="dossier-code-row">
+              <span class="dossier-code mono" id="dos-code">d2</span>
+              <span class="dossier-pres" id="dos-pres">Fragment A</span>
+            </div>
+            <h2 id="dos-name">127-Tooth Prime Lunar Wheel</h2>
+            <div class="dossier-greek" id="dos-greek">Δ2 (127)</div>
+          </div>
+
+          <div class="specs-grid">
+            <div class="spec-box"><span class="k">Teeth Z</span><span class="v mono" id="dos-teeth">—</span></div>
+            <div class="spec-box"><span class="k">Pitch Ø</span><span class="v mono" id="dos-dia">—</span></div>
+            <div class="spec-box"><span class="k">Module</span><span class="v mono" id="dos-mod">—</span></div>
+            <div class="spec-box"><span class="k">Thickness</span><span class="v mono" id="dos-thick">—</span></div>
+            <div class="spec-box wide"><span class="k">Exact Gear Ratio</span><span class="v mono" id="dos-ratio">—</span></div>
+            <div class="spec-box wide"><span class="k">Live Shaft Angle</span><span class="v mono" id="dos-angle">0.0°</span></div>
+          </div>
+
+          <div class="chain-block">
+            <div class="sec-label">MECHANICAL COUPLING</div>
+            <div class="chain-row">
+              <span class="chain-lbl">In:</span>
+              <div class="chain-chips" id="dos-in"></div>
+            </div>
+            <div class="chain-row">
+              <span class="chain-lbl">Out:</span>
+              <div class="chain-chips" id="dos-out"></div>
+            </div>
+          </div>
+
+          <div class="dossier-notes">
+            <div class="note-block">
+              <div class="sec-label">MECHANICAL FUNCTION</div>
+              <p id="dos-mech"></p>
+            </div>
+            <div class="note-block">
+              <div class="sec-label">ASTRONOMICAL PURPOSE</div>
+              <p id="dos-astro"></p>
+            </div>
+            <div class="note-block">
+              <div class="sec-label">CT &amp; HISTORICAL EVIDENCE</div>
+              <p id="dos-evid"></p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Kinematic Lab Floating Analytical Card -->
+      <section id="kinematic-lab" class="kinematic-lab hidden">
+        <div class="panel-header">
+          <span>KINEMATIC LAB · PIN-AND-SLOT &amp; LUNAR ANOMALY</span>
+          <button id="btn-close-lab" class="mini-close">✕</button>
+        </div>
+        <div class="lab-body">
+          <div class="lab-card">
+            <div class="sec-label">k1 / k2 ECCENTRIC EPICYCLIC PAIR (TOP-DOWN)</div>
+            <canvas id="canvas-pin-slot" width="260" height="220"></canvas>
+            <div class="lab-caption mono" id="lab-pin-readout">e = 1.15 mm · R = 11.0 mm · Δφ = 0.00°</div>
+          </div>
+          <div class="lab-card">
+            <div class="sec-label">HIPPARCHAN ANOMALY EQUATION OF CENTER</div>
+            <canvas id="canvas-anomaly" width="320" height="220"></canvas>
+            <div class="lab-caption mono">254 sidereal = 235 synodic + 19 solar · 239 anom / Saros</div>
+          </div>
+        </div>
+        <div class="lab-proofs mono">
+          <span>Sidereal: (64/38)·(48/24)·(127/32) = <b>254/19</b></span>
+          <span>Metonic: (64/38)·(53/96)·(15/53) = <b>5/19</b></span>
+          <span>Olympiad: (5/19)·(57/60) = <b>1/4</b></span>
+          <span>Saros: (53/57)·(27/223)·(188/53)·(30/54) = <b>940/4237</b></span>
+        </div>
+      </section>
+
+      <!-- Bottom Control Dock -->
+      <footer class="dock">
+        <div class="crank-widget" title="Drag in a circle to turn the bronze hand crank">
+          <svg id="crank-svg" viewBox="0 0 64 64" width="52" height="52">
+            <circle cx="32" cy="32" r="27" fill="rgba(16,21,30,0.9)" stroke="rgba(212,163,89,0.4)" stroke-width="2" />
+            <circle cx="32" cy="32" r="19" fill="none" stroke="rgba(212,163,89,0.18)" stroke-dasharray="3 3" />
+            <g id="crank-arm-g" transform="rotate(0 32 32)">
+              <line x1="32" y1="32" x2="32" y2="11" stroke="#d4a359" stroke-width="4" stroke-linecap="round" />
+              <circle cx="32" cy="11" r="5" fill="#f0c878" stroke="#241606" stroke-width="1.5" />
+            </g>
+            <circle cx="32" cy="32" r="4" fill="#d4a359" />
+          </svg>
+          <span class="crank-lbl">CRANK</span>
+        </div>
+
+        <div class="transport">
+          <button id="btn-rev" class="dock-btn" title="Reverse">◀◀</button>
+          <button id="btn-play" class="dock-btn primary" title="Play / Pause">⏸</button>
+          <button id="btn-fwd" class="dock-btn" title="Forward">▶▶</button>
+          <select id="sel-speed" aria-label="Simulation speed">
+            <option value="0.0027379">1 day / s</option>
+            <option value="0.0410686">15 days / s</option>
+            <option value="0.0808496" selected>1 month / s</option>
+            <option value="0.5">6 months / s</option>
+            <option value="1">1 year / s</option>
+            <option value="5">5 years / s</option>
+          </select>
+        </div>
+
+        <div class="epoch-wrap">
+          <span class="dock-label">EPOCH</span>
+          <select id="sel-epoch" aria-label="Jump to historical epoch"></select>
+        </div>
+
+        <div class="explode-wrap">
+          <span class="dock-label">EXPLODE <b class="mono" id="explode-val">0%</b></span>
+          <input id="rng-explode" type="range" min="0" max="100" value="0" />
+        </div>
+      </footer>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
